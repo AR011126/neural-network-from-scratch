@@ -35,7 +35,7 @@ def generate_architecture_list(input_neuron, hidden_neuron, output_neuron, hidde
 
     return arc_list
 
-
+#Build a weights matric for each layer to layer connections (layer x layer- 1 size)
 #Initialise random weight matrices
 def generate_weight_matrices(arc_list):
     weight_list = []
@@ -56,7 +56,7 @@ def generate_bias_matrices(arc_list):
 
     return bias_list
 
-#==========================================FEEDFORWARD: We are using the sigmoid function as the activation function (sigma) ================================================
+#==========================================ACTIVATION FUNCTION: We are using the sigmoid function as the activation function (sigma) ================================================
 #SIGMOID FUNCTION: Use np as math does not support arrays
 def sigmoid(x):
     return 1 / (1 + np.exp(-x))
@@ -65,6 +65,10 @@ def sigmoid(x):
 def sigmoid_prime(x):
     return 1 / ((np.exp(x/2) + np.exp(-x/2))**2)
 
+
+
+#==========================================FEEDFORWARD==========================================
+#The FF function accepts an input vector, a set of weights and a set of biases and returns the activation functions of every neuron, the input vector x is the vector of activation functions in the input layer 
 def feedforward(input_AF,weight_list, bias_list):
     a_list = []
     a_list.append(input_AF)
@@ -81,16 +85,6 @@ def feedforward(input_AF,weight_list, bias_list):
     return a_list, z_list
 
 
-#Training data and evaluation data are both lists of inputs/output tuples of the form (x, y) where x is a vector dimeniopn of d and y is a vector dimension of D
-
-TrainingData = []
-EvaluationData = []
-
-
-#=======================================FEEDFORWARD
-#1 Build a weights matric for each layer to layer connections (layer x layer- 1 size)
-
-#The FF function accepts an input vector, a set of weights and a set of biases and returns the activation functions of every neuron, the input vector x is the vector of activation functions in the input layer 
 
 
 
