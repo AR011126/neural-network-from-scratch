@@ -3,25 +3,18 @@ import numpy as np
 from numpy import random
 
 #The aim of this project is tio build a neural network from scratch using https://arxiv.org/pdf/2610.24271
-
-
-#dataset
-a =[0, 0, 1, 1, 0, 0,
-   0, 1, 0, 0, 1, 0,
-   1, 1, 1, 1, 1, 1,
-   1, 0, 0, 0, 0, 1,
-   1, 0, 0, 0, 0, 1]
-
-
-y = [1, 0, 0]
-
 #1 Initialisation
-
+ 
 #e.g. 2 hidden layers of 4 neurons each with an input of 2 neurons and an output of 2 neurons
 InputNeuron = 2
 OutputNeuron = 2
 HiddenLayer = 2
 HiddenNeuron = 4
+
+#TESTER INPUT
+x = np.array([[0.2], [0.4]])
+
+y = np.array([[(x[0,0] + x[1, 0])/2],[x[0,0]*x[1, 0]]])
 
 
 # l refers to the layer where l = 0 refers to the input layer and l = L refers to the output layer therefore there are L + 1 total layers 
@@ -63,10 +56,7 @@ def generate_bias_matrices(arc_list):
 
     return bias_list
 
-
-
-
-#==========================================ACTIVATION FUNCTION: We are using the sigmoid function as the activation function (sigma) ================================================
+#==========================================FEEDFORWARD: We are using the sigmoid function as the activation function (sigma) ================================================
 #SIGMOID FUNCTION: Use np as math does not support arrays
 def sigmoid(x):
     return 1 / (1 + np.exp(-x))
@@ -74,6 +64,22 @@ def sigmoid(x):
 #DERIVATIVE OF SIGMOID (used for backpropogation)
 def sigmoid_prime(x):
     return 1 / ((np.exp(x/2) + np.exp(-x/2))**2)
+
+def feedforward(input_AF,weight_list, bias_list):
+    a_list = []
+    a_list.append(input_AF)
+    z_list = []
+    for layer in range(len(weight_list)):
+        w = weight_list[layer]
+        af = a_list[layer]
+        b = bias_list[layer]
+        z = np.dot(w, af) + b
+        z_list.append(z)
+        a = sigmoid(z)
+        a_list.append(a)
+
+    return a_list, z_list
+
 
 #Training data and evaluation data are both lists of inputs/output tuples of the form (x, y) where x is a vector dimeniopn of d and y is a vector dimension of D
 
@@ -99,4 +105,7 @@ EvaluationData = []
 
 
 arc_list = generate_architecture_list(d, H, D, n)
-print(generate_bias_matrices(arc_list))
+bias_list = generate_bias_matrices(arc_list)
+weight_list = generate_weight_matrices(arc_list)
+print(feedforward(x, weight_list, bias_list))
+print(y)
