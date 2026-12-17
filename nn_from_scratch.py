@@ -91,6 +91,82 @@ def feedforward(input_AF,weight_list, bias_list):
 
 
 #=======================================BACKPROPOGATION
+#Define loss function (MSE)
+def loss_function(a_list, y):
+    p = a_list[-1] #store predicted results array
+    N = len(p)
+    diff = 0
+    for neuron in range(N):
+        diff += (p[neuron,0] - y[neuron,0])**2
+        
+    
+    return diff
+
+#the derivative of cost function wrt output layers activation functions
+def dc_da(output_af, y):
+    gradient = 2*(output_af - y)
+
+    return gradient
+
+#or the pure mathemtical alternative
+def dc_da_non_vectorised(output_af, y):
+    gradients = np.zeros(shape=(len(output_af),1))
+
+    for neuron in range(len(output_af)):
+        gradient = (output_af[neuron,0]-y[neuron,0])*2
+        gradients[neuron,0] = gradient
+
+    return gradients
+
+
+#the derivative of activation function wrt z
+def da_dz(layer_z):
+    gradients = sigmoid_prime(layer_z)
+
+    return gradients
+
+#or the non-vectorised format
+def da_dz_non_vectorised(layer_z):
+    gradients= np.zeros(shape=(len(layer_z),1))
+    for neuron in range(len(layer_z)):
+        gradients[neuron,0] = sigmoid_prime(layer_z[neuron,0])
+
+    return gradients
+
+#combining the two derivatives using chain rule
+def dc_dz(dc_da, da_dz):
+    error_signal = np.multiply(dc_da,da_dz)
+
+    return error_signal
+
+def dc_dz_non_vectorised(dc_da, da_dz):
+    error_signal = np.zeros(shape=(len(dc_da),1))
+    for neuron in range(len(dc_da)):
+        error_signal[neuron,0] = dc_da[neuron,0] * da_dz[neuron,0]
+
+    return error_signal
+
+
+#now combining all three derivatives
+def weight_gradients(previous_af, dc_dz):
+    a_transpose = previous_af.T
+    weight_gradients = np.dot(dc_dz, a_transpose)
+
+    return weight_gradients
+
+def weight_gradients_non_vectorised(previous_af, dc_dz):
+    rows = len(dc_dz)
+    cols = len(previous_af)
+    weight_gradients = np.zeros(shape=(rows,cols))
+    #loop through rows
+    for j in range(rows):
+        #j = 0
+        for k in range(cols):
+            #k = 0
+            weight_gradients[j,k] = dc_dz[j,0] * previous_af[k,0]
+
+    return weight_gradients
+
 
 
 #FUNCTIONS
@@ -101,5 +177,12 @@ def feedforward(input_AF,weight_list, bias_list):
 arc_list = generate_architecture_list(d, H, D, n)
 bias_list = generate_bias_matrices(arc_list)
 weight_list = generate_weight_matrices(arc_list)
-print(feedforward(x, weight_list, bias_list))
-print(y)
+a_list, z_list = feedforward(x, weight_list, bias_list)
+error = loss_function(a_list, y)
+gradient_1 = dc_da(a_list[-1],y)
+gradient_2 = da_dz(z_list[-1])
+
+gradient_3 = dc_dz(gradient_1, gradient_2)
+
+weight_gradients = weight_gradients(a_list[-2],gradient_3)
+print(weight_gradients)
