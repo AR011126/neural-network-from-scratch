@@ -56,6 +56,22 @@ def generate_bias_matrices(arc_list):
 
     return bias_list
 
+
+#GENERATE NETWORK FUNCTION
+def initialise_network(input_dataset, target_dataset, n_hidden_layers, n_hidden_neurons):
+    input_layer = input_dataset.shape[1]
+    output_layer = target_dataset.shape[1]
+    arc_list = []
+    arc_list.append(input_layer)
+    for hidden_layer in range(n_hidden_layers):
+        arc_list.append(n_hidden_neurons)
+    arc_list.append(output_layer)
+    initial_weights = generate_weight_matrices(arc_list)
+    initial_biases = generate_bias_matrices(arc_list)
+
+    return initial_weights, initial_biases, arc_list
+
+
 #==========================================ACTIVATION FUNCTION: We are using the sigmoid function as the activation function (sigma) ================================================
 #SIGMOID FUNCTION: Use np as math does not support arrays
 def sigmoid(x):
@@ -167,6 +183,56 @@ def weight_gradients_non_vectorised(previous_af, dc_dz):
 
     return weight_gradients
 
+#calculate weight gradients for subseuiqnet layers 
+def dc_da_hidden(next_weights, next_error_signal):
+    weights_transpose = next_weights.T
+    dc_da_hidden_gradients = np.dot(weights_transpose,next_error_signal)
+    return dc_da_hidden_gradients
+
+def dc_da_hidden_nv(next_weights, next_error_signal):
+    rows = next_weights.shape[1]
+    cols = 1
+    dc_da_h = np.zeros(shape=(rows,cols))
+    for k in range(rows):
+        for j in range(next_weights.shape[0]):
+            dc_da_h[k, 0] += next_weights[j, k] * next_error_signal[j, 0]
+
+    return dc_da_h
+
+def backpropogation(a_list,weight_list, z_list,y):
+    w_gradients = []
+    b_gradients = []
+    for layer in range(len(a_list)-1, 0, -1):
+        if layer == len(a_list)-1:
+            activation_gradient = dc_da(a_list[layer], y)
+        else:
+            activation_gradient = dc_da_hidden(weight_list[layer],error_signal)
+
+        sigmoid_derivative = da_dz(z_list[layer -1])
+        error_signal = dc_dz(activation_gradient, sigmoid_derivative)
+
+        dc_dw = weight_gradients(a_list[layer-1],error_signal)
+        bias_gradients = error_signal
+        w_gradients.append(dc_dw)
+        b_gradients.append(bias_gradients)
+
+    w_gradients.reverse()
+    b_gradients.reverse()
+
+    return w_gradients, b_gradients
+    
+
+#GRADIENT DESCENT
+def gradient_descent(weight_list, bias_list, w_gradients, b_gradients, learning_rate):
+    updated_weights = []
+    updated_biases = []
+    for layer in range(len(weight_list)):
+        nw = weight_list[layer] - (learning_rate*w_gradients[layer])
+        nb = bias_list[layer] - (learning_rate*b_gradients[layer])
+        updated_weights.append(nw)
+        updated_biases.append(nb)
+
+    return updated_weights, updated_biases
 
 
 #FUNCTIONS
@@ -184,5 +250,27 @@ gradient_2 = da_dz(z_list[-1])
 
 gradient_3 = dc_dz(gradient_1, gradient_2)
 
-weight_gradients = weight_gradients(a_list[-2],gradient_3)
-print(weight_gradients)
+w_gradients, b_gradients = backpropogation(a_list, weight_list, z_list, y)
+updated_weights_matrix, updated_bias_matrix = gradient_descent(weight_list, bias_list, w_gradients, b_gradients, 0.1)
+
+a_list_new, z_list_new = feedforward(x, updated_weights_matrix, updated_bias_matrix)
+new_error = loss_function(a_list_new, y)
+
+def training(initial_weights, initial_biases, x, y, learning_rate, iterations):
+    loss_history = []
+    current_weights = initial_weights
+    current_biases = initial_biases
+    for i in range(1, iterations + 1):
+        current_a_list, current_z_list = feedforward(x, current_weights, current_biases)
+        current_loss = loss_function(current_a_list, y)
+        loss_history.append(current_loss)
+        w_gradients, b_gradients = backpropogation(current_a_list, current_weights, current_z_list, y)
+        current_weights, current_biases = gradient_descent(current_weights, current_biases, w_gradients, b_gradients, learning_rate)
+
+    return current_weights, current_biases, loss_history
+
+
+weights,biases,loss = training(weight_list, bias_list, x, y, 0.1, 1000)
+
+final_a, final_z = feedforward(x, weights, biases)
+print(final_a[-1])

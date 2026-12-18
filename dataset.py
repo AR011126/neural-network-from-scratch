@@ -7,7 +7,6 @@ def generate_input_dataset(s, d):
 
     return x
 
-print(generate_input_dataset(1000,2))
 
 #generate and output dataset of same size with a synthetic relationship
 def generate_targets(x):
@@ -19,4 +18,20 @@ def generate_targets(x):
     return targets
 
 x = generate_input_dataset(1000,2)
-print(generate_targets(x))
+
+
+def split_dataset(x,y,train_size, test_size):
+    x_train = x[0:train_size,:]
+    y_train = y[0:train_size,:]
+    x_test = x[train_size: train_size+test_size, :]
+    y_test = y[train_size: train_size+test_size, :]
+
+    return x_train, y_train, x_test, y_test
+
+
+def one_hot_encode(array,n_classes):
+    matrix = np.zeros(shape = (len(array),n_classes))
+    for i in range(len(array)):
+        matrix[i, array[i]] = 1
+
+    return matrix
